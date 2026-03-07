@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Faiv Gran Construction Ltd</title>
+    <link rel="stylesheet" href="thefaivgran.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+          integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+          crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+
+<header class="header">
+    <div class="header-container">
+        <a href="index.html" id="logo">The Faiv Gran Construction Ltd</a>
+        <nav class="nav">
+            <ul class="nav-links">
+                <li><a href="index.html" class="nav-btn active"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="about.html" class="nav-btn"><i class="fa-solid fa-user"></i> About</a></li>
+                <li><a href="services.html" class="nav-btn"><i class="fa-solid fa-screwdriver-wrench"></i> Services</a></li>
+                <li><a href="contact.html" class="nav-btn"><i class="fa-solid fa-envelope"></i> Contact</a></li>
+                <li><a href="gallery.html" class="nav-btn"><i class="fa-solid fa-image"></i> Gallery</a></li>
+                <li><a href="blog.html" class="nav-btn"><i class="fa-solid fa-newspaper"></i> Blog</a></li>
+            </ul>
+            <div class="menu-toggle-nav">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<!-- Hero -->
+<div class="background-image">
+    <div class="inner-back-text">
+        <h1>Construction Services<br>
+            <span>Interior & Exterior Design</span>
+        </h1>
+        <p><em>Transforming spaces, transforming lives</em></p>
+    </div>
+</div>
+
+<!-- Brand Promise -->
+<div class="brand-promise">
+    <div class="container">
+        <p>We build more than structures — we create lasting value, safety, and pride for Kenyan families, businesses, and communities.</p>
+    </div>
+</div>
+
+<!-- Signature Strengths -->
+<section class="signature-strengths">
+    <div class="container">
+        <h2>Our Commitment</h2>
+        <div class="strengths-grid">
+            <div class="strength">
+                <i class="fa-solid fa-shield-halved"></i>
+                <p>Structural Integrity & Safety First</p>
+            </div>
+            <div class="strength">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <p>Projects Delivered On or Ahead of Schedule</p>
+            </div>
+            <div class="strength">
+                <i class="fa-solid fa-ruler-combined"></i>
+                <p>Precision Engineering & Modern Standards</p>
+            </div>
+            <div class="strength">
+                <i class="fa-solid fa-handshake-simple"></i>
+                <p>Transparent Pricing & No Hidden Costs</p>
+            </div>
+            <div class="strength">
+                <i class="fa-solid fa-seedling"></i>
+                <p>Sustainable & Environmentally Conscious Methods</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Projects Teaser -->
+<section class="featured-projects">
+    <div class="container">
+        <h2>Projects That Define Us</h2>
+        <div class="projects-teaser-grid">
+            <div class="project-teaser">
+                <img src="gallery 14.jpg" alt="">
+                <p>Washrooms- St Francis of Asisi Catholic Church Ngara</p>
+            </div>
+            <div class="project-teaser">
+                <img src="gallery 40.jpg" alt="">
+                <p>Structural Work(Steel fixing Work) – Uthiru</p>
+            </div>
+            <div class="project-teaser">
+                <img src="gallery 9.jpg" alt="">
+                <p>Kitchen cabinet and Wardrobe fitting – Karen</p>
+            </div>
+            <div class="project-teaser">
+                <img src="gallery 34.jpg" alt="">
+                <p>Acoustic ceiling board and painting – Umoja</p>
+            </div>
+            <div class="project-teaser">
+                <img src="gallery 61.jpg" alt="">
+                <p>Gypsum ceiling at Hilal Residence – Parklands</p>
+            </div>
+            <div class="project-teaser">
+                <img src="gallery 32.jpg" alt="">
+                <p>Renovation works – Ngong</p>
+            </div>
+            <div class="project-teaser">
+                <img src="gallery 52.jpg" alt="">
+                <p>Roofing work & Mild steel work – Loresho Apartment</p>
+            </div>
+        </div>
+
+        <!-- Centered button -->
+        <div style="text-align: center; margin-top: 4rem;">
+            <a href="gallery.html" class="btn-primary">See Complete Portfolio</a>
+        </div>
+    </div>
+</section>
+
+<!-- Final Call to Action -->
+<section class="final-cta">
+    <div class="container">
+        <h2>Let's Build Something Exceptional Together</h2>
+        <p>Contact us today for professional consultation, accurate costing, and site assessment — at no obligation.</p>
+        <a href="contact.html" class="btn-primary btn-large">Request Free Site Visit & Quote</a>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; 2026 The Faiv Gran Construction Ltd. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const toggle = document.querySelector(".menu-toggle-nav");
+    const navLinks = document.querySelector(".nav-links");
+    if (toggle && navLinks) {
+        toggle.addEventListener("click", () => {
+            navLinks.classList.toggle("show");
+            toggle.classList.toggle("active");
+        });
+    }
+});
+</script>
+
+<!-- Scroll to Top Button -->
+<button id="scrollTopBtn" title="Go to top">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<script>
+// Scroll to Top Button functionality
+document.addEventListener("DOMContentLoaded", () => {
+    const scrollBtn = document.getElementById("scrollTopBtn");
+
+    // Show button after scrolling down 300px
+    window.addEventListener("scroll", () => {
+        if (window.scrollY > 300) {
+            scrollBtn.classList.add("show");
+        } else {
+            scrollBtn.classList.remove("show");
+        }
+    });
+
+    // Smooth scroll to top when clicked
+    scrollBtn.addEventListener("click", () => {
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    });
+});
+</script>
+
+</body>
+</html>

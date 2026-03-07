@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - The Faiv Gran Construction Ltd</title>
+    <link rel="stylesheet" href="thefaivgran.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+          integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+          crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+
+<header class="header">
+    <div class="header-container">
+        <a href="index.html" id="logo">The Faiv Gran Construction Ltd</a>
+        <nav class="nav">
+            <ul class="nav-links">
+                <li><a href="index.html"      class="nav-btn"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="about.html"      class="nav-btn"><i class="fa-solid fa-user"></i> About</a></li>
+                <li><a href="services.html"   class="nav-btn"><i class="fa-solid fa-screwdriver-wrench"></i> Services</a></li>
+                <li><a href="contact.html"    class="nav-btn active"><i class="fa-solid fa-envelope"></i> Contact</a></li>
+                <li><a href="gallery.html"    class="nav-btn"><i class="fa-solid fa-image"></i> Gallery</a></li>
+                <li><a href="blog.html"       class="nav-btn"><i class="fa-solid fa-newspaper"></i> Blog</a></li>
+            </ul>
+            <div class="menu-toggle-nav">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<section class="contact-section">
+    <div class="contact-container">
+        <h2 class="contact-title">Get In <span class="red-text">Touch</span></h2>
+        <p class="contact-description">We are here to help! Reach out to us with any inquiries or project ideas.</p>
+
+        <div class="contact-content">
+            <form class="contact-form">
+                <div class="input-group">
+                    <input type="text" placeholder="Your Name" required>
+                </div>
+                <div class="input-group">
+                    <input type="email" placeholder="Your Email" required>
+                </div>
+                <div class="input-group">
+                    <textarea placeholder="Your Message" rows="4" required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </div>
+
+        <div class="social-media">
+            <a href="https://wa.me/+254713955456" target="_blank" class="whatsapp">
+                <i class="fa-brands fa-whatsapp"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<footer class="site-footer">
+    <p>&copy; 2026 The Faiv Gran Construction Ltd. All rights reserved.</p>
+</footer>
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const toggle = document.querySelector(".menu-toggle-nav");
+    const navLinks = document.querySelector(".nav-links");
+    if (toggle && navLinks) {
+        toggle.addEventListener("click", () => {
+            navLinks.classList.toggle("show");
+            toggle.classList.toggle("active");
+        });
+    }
+});
+</script>
+
+<!-- Scroll to Top Button -->
+<button id="scrollTopBtn" title="Go to top">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<script>
+// Scroll to Top Button functionality
+document.addEventListener("DOMContentLoaded", () => {
+    const scrollBtn = document.getElementById("scrollTopBtn");
+
+    // Show button after scrolling down 300px
+    window.addEventListener("scroll", () => {
+        if (window.scrollY > 300) {
+            scrollBtn.classList.add("show");
+        } else {
+            scrollBtn.classList.remove("show");
+        }
+    });
+
+    // Smooth scroll to top when clicked
+    scrollBtn.addEventListener("click", () => {
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    });
+});
+</script>
+
+
+
+
+
+</body>
+</html>
