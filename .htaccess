@@ -3,6 +3,7 @@
 Options -Indexes
 DirectoryIndex index.html
 AddDefaultCharset UTF-8
+ErrorDocument 404 /404.html
 
 # --- HTTPS + www (canonical: https://www.thefaivgran.com) --------------------
 # Turn this on once the SSL certificate is active on your hosting

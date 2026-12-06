@@ -163,6 +163,20 @@ PROCESS = [
     ("Handover", "A final walkthrough together, with every detail checked and finished."),
 ]
 
+# Before / after pairs for the comparison slider: (title, subtitle, before photo, after photo)
+BEFORE_AFTER = [
+    ("Office partitions", "Warehouse mezzanine offices", 26, 27),
+    ("Fitted wardrobe", "Built-in shaker wardrobe", 30, 31),
+    ("Steel door", "Decorative steel double door", 54, 55),
+]
+
+# "Plan your project" brief builder
+BRIEF = {
+    "type": ("What are you planning?", ["New build", "Renovation", "Interiors & finishes", "Roofing & steel", "Commercial fit-out", "Something else"]),
+    "stage": ("What stage are you at?", ["Just an idea", "I have drawings", "Ready to start"]),
+    "time": ("When would you like to start?", ["As soon as possible", "In 1–3 months", "In 3–6 months", "I'm flexible"]),
+}
+
 # Projects featured on the home page (gallery numbers)
 FEATURED = [14, 40, 9, 34, 61, 32, 52]
 

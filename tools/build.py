@@ -139,13 +139,16 @@ def ld(*items):
 NAV = [("index.html", "Home"), ("about.html", "About"), ("services.html", "Services"), ("gallery.html", "Projects"), ("blog.html", "Insights"), ("contact.html", "Contact")]
 
 
-def head(path, title, desc, schema, preload_img=None, og_img="og-image.jpg"):
+def head(path, title, desc, schema, preload_img=None, og_img="og-image.jpg", error_page=False):
     url = f"{C.SITE}/{'' if path == 'index.html' else path}"
     pre = ""
+    if error_page:
+        # Served for any missing URL (even /a/b/c), so resolve assets from the site root
+        pre = '<base href="/">\n'
     if preload_img:
         slug, sizes = preload_img
         ws = IMG[slug]["widths"]
-        pre = f'<link rel="preload" as="image" type="image/avif" imagesrcset="{", ".join(f"assets/img/{slug}-{w}.avif {w}w" for w in ws)}" imagesizes="{sizes}" fetchpriority="high">\n'
+        pre += f'<link rel="preload" as="image" type="image/avif" imagesrcset="{", ".join(f"assets/img/{slug}-{w}.avif {w}w" for w in ws)}" imagesizes="{sizes}" fetchpriority="high">\n'
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -153,8 +156,7 @@ def head(path, title, desc, schema, preload_img=None, og_img="og-image.jpg"):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
-<link rel="canonical" href="{url}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+{'<meta name="robots" content="noindex">' if error_page else f'<link rel="canonical" href="{url}">{chr(10)}<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">'}
 <meta name="theme-color" content="#0F2F3F">
 <meta name="format-detection" content="telephone=no">
 <meta name="geo.region" content="KE-110">
@@ -182,11 +184,20 @@ def head(path, title, desc, schema, preload_img=None, og_img="og-image.jpg"):
 {pre}<link rel="stylesheet" href="assets/css/site.css?v={CSS_V}">
 <script src="assets/js/site.js?v={JS_V}" defer></script>
 <script type="speculationrules">{{"prerender":[{{"source":"document","where":{{"and":[{{"href_matches":"/*.html"}},{{"not":{{"selector_matches":"[target=_blank]"}}}}]}},"eagerness":"moderate"}}]}}</script>
-{ld(*schema)}
+{ld(*schema) if schema else ""}
+<script>try{{if(!sessionStorage.getItem("fg-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){{document.documentElement.classList.add("intro-on");sessionStorage.setItem("fg-intro","1")}}}}catch(e){{}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-'''
+{intro()}'''
+
+
+def intro():
+    """Branded curtain shown once per visit (see the inline script in <head>)."""
+    lw = round(IMG["logo"]["w"] * 64 / IMG["logo"]["h"])
+    return (f'<div class="intro" aria-hidden="true"><div class="intro__inner">'
+            f'<div class="intro__logo"><img src="assets/img/logo-light.webp" width="{lw}" height="64" alt=""></div>'
+            f'<span class="intro__bar"></span><p class="intro__txt">{C.TAGLINE}</p></div></div>\n')
 
 
 def logo_imgs(cls_extra=""):
@@ -240,6 +251,7 @@ def footer():
 <p>{C.TAGLINE}</p>
 <p><a href="#main">Back to top &uarr;</a></p>
 </div>
+<div class="footer__word" aria-hidden="true" data-reveal><span>Faiv</span> <em>Gran</em></div>
 </footer>
 <a class="fab" href="{C.WA}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">{wa_icon("")}<span>Chat on WhatsApp</span></a>
 </body>
@@ -262,8 +274,33 @@ def page_hero(crumb, h1, text, slug, alt=""):
 
 
 # ---------------------------------------------------------------- shared sections
+def blueprint(cls="bp"):
+    """Line drawing of a building site (two blocks + tower crane) that draws itself on scroll."""
+    paths = [
+        "M0 470H600",                                   # ground
+        "M110 470V150H300V470",                         # tower block
+        "M110 190H300M110 230H300M110 270H300M110 310H300M110 350H300M110 390H300M110 430H300",
+        "M148 150V470M186 150V470M224 150V470M262 150V470",
+        "M300 470V270H420V470",                         # low block
+        "M300 310H420M300 350H420M300 390H420M300 430H420",
+        "M340 270V470M380 270V470",
+        "M480 470V70M500 470V70",                       # crane mast
+        "M480 470L500 440L480 410L500 380L480 350L500 320L480 290L500 260L480 230L500 200L480 170L500 140L480 110L500 80",
+        "M490 40L480 70M490 40L500 70",                 # crane top
+        "M360 78H590M360 90H590",                       # jib
+        "M490 40L360 78M490 40L590 78",                 # ties
+        "M400 90V210M392 210H408M400 210V222",          # cable + hook
+        "M560 90H590V112H560Z",                         # counterweight
+        "M110 495H300M110 488V502M300 488V502",         # dimension line
+    ]
+    body = "".join(f'<path d="{d}" pathLength="1" style="--i:{i}"/>' for i, d in enumerate(paths))
+    return (f'<svg class="{cls}" viewBox="0 0 600 520" fill="none" aria-hidden="true" data-draw>{body}'
+            f'<text x="205" y="515" text-anchor="middle">24.00 m</text></svg>')
+
+
 def cta(label="(Next step)"):
     return f'''<section class="cta" aria-labelledby="cta-title">
+{blueprint()}
 <div class="wrap">
 <p class="label on-dark" style="color:var(--slate-2)">{label}</p>
 <h2 id="cta-title" data-split>Let&rsquo;s build something <em>exceptional</em> together.</h2>
@@ -281,7 +318,7 @@ def cta(label="(Next step)"):
 
 def commitments(n="03", cls=""):
     items = "".join(
-        f'<article class="pillar" data-reveal style="--d:{i * 80}ms"><span class="mono">{i + 1:02d}</span><h3>{E(t)}</h3><p>{E(p)}</p></article>'
+        f'<article class="pillar" data-reveal data-spot style="--d:{i * 80}ms"><span class="mono">{i + 1:02d}</span><h3>{E(t)}</h3><p>{E(p)}</p></article>'
         for i, (t, p) in enumerate(C.COMMITMENTS))
     return f'''<section class="section {cls}" aria-labelledby="commit-title">
 <div class="wrap">
@@ -299,7 +336,7 @@ def commitments(n="03", cls=""):
 def why(n="04"):
     icons = ["building", "users", "clock", "shield"]
     items = "".join(
-        f'<article class="why__item" data-reveal style="--d:{(i % 2) * 90}ms"><span class="ic">{ic(icons[i])}</span><div><h3>{E(t)}</h3><p>{E(p)}</p></div></article>'
+        f'<article class="why__item" data-reveal data-spot style="--d:{(i % 2) * 90}ms"><span class="ic">{ic(icons[i])}</span><div><h3>{E(t)}</h3><p>{E(p)}</p></div></article>'
         for i, (t, p) in enumerate(C.WHY))
     return f'''<section class="section section--ink" id="why-choose-us" aria-labelledby="why-title">
 <div class="wrap">
@@ -350,6 +387,78 @@ def faq(n="06", faqs=None, cls="section--bone"):
 '''
 
 
+def before_after(n="05"):
+    """Drag-to-compare slider with one tab per before/after pair."""
+    tabs, panels = "", ""
+    for i, (title, sub, b, a) in enumerate(C.BEFORE_AFTER):
+        m = IMG[C.g(a)]
+        ratio = m["w"] / m["h"]
+        sel = "true" if i == 0 else "false"
+        tabs += (f'<button class="ba-tab" type="button" role="tab" id="ba-tab-{i}" aria-controls="ba-{i}" aria-selected="{sel}"{"" if i == 0 else " tabindex=\"-1\""}>'
+                 f'<span class="mono">{i + 1:02d}</span><span><b>{E(title)}</b><small>{E(sub)}</small></span></button>')
+        sizes = "(max-width:900px) 92vw, 56vw"
+        panels += (f'<div class="ba" id="ba-{i}" role="tabpanel" aria-labelledby="ba-tab-{i}" '
+                   f'style="--pos:50%;--ar:{m["w"]}/{m["h"]};max-width:calc(74svh * {ratio:.3f})"{"" if i == 0 else " hidden"}>'
+                   f'<div class="ba__layer">{pic(C.g(a), "After: " + C.galt(a), sizes)}</div>'
+                   f'<div class="ba__layer ba__before">{pic(C.g(b), "Before: " + C.galt(b), sizes)}</div>'
+                   f'<input class="ba__range" type="range" min="0" max="100" value="50" step="0.5" aria-label="Compare before and after: {E(title)}">'
+                   f'<span class="ba__tag">Before</span><span class="ba__tag ba__tag--after">After</span>'
+                   f'<span class="ba__line" aria-hidden="true"><span class="ba__knob">{ic("prev")}{ic("next")}</span></span></div>')
+    return f'''<section class="section section--ink ba-section" aria-labelledby="ba-title">
+<div class="wrap ba-wrap">
+<div class="ba-intro">
+<p class="label"><span class="n">({n})</span> Before &amp; after</p>
+<h2 class="h2" id="ba-title" data-split>From site to <em>finish.</em></h2>
+<p class="lead" data-reveal style="margin-top:24px">Drag the slider to see the same space during construction and after we hand it over — real photos from our projects.</p>
+<div class="ba-tabs" role="tablist" aria-label="Before and after projects" data-reveal>{tabs}</div>
+</div>
+<div class="ba-stage" data-ba data-reveal>{panels}</div>
+</div>
+</section>
+'''
+
+
+def brief(n="07"):
+    """'Plan your project' builder: four quick answers become a WhatsApp brief."""
+    def chips(key):
+        q, opts = C.BRIEF[key]
+        items = "".join(f'<label class="chip"><input type="radio" name="{key}" value="{E(o)}"><span>{E(o)}</span></label>' for o in opts)
+        return q, items
+    qs = ""
+    num = 1
+    for key in ("type", "where", "stage", "time"):
+        if key == "where":
+            qs += (f'<fieldset class="q" data-reveal><legend><span class="mono">{num:02d}</span>Where is the site?</legend>'
+                   f'<input class="q__input" type="text" name="where" placeholder="e.g. Karen, Nairobi" autocomplete="address-level2" aria-label="Site location"></fieldset>')
+        else:
+            q, items = chips(key)
+            qs += f'<fieldset class="q" data-reveal><legend><span class="mono">{num:02d}</span>{E(q)}</legend><div class="chips">{items}</div></fieldset>'
+        num += 1
+    return f'''<section class="section section--bone" id="plan" aria-labelledby="plan-title">
+<div class="wrap brief" data-brief>
+<div class="brief__aside">
+<p class="label"><span class="n">({n})</span> Plan your project</p>
+<h2 class="h2" id="plan-title" data-split>Your brief in <em>30 seconds.</em></h2>
+<p class="lead" data-reveal style="margin:24px 0 32px">Answer four quick questions and send us a clear project brief on WhatsApp — we&rsquo;ll reply to arrange your free site visit.</p>
+<div class="brief__card" data-reveal>
+<div class="brief__top"><span class="mono">Your brief</span><span class="brief__count"><b data-brief-count>0</b>/4</span></div>
+<div class="brief__bar"><span data-brief-bar></span></div>
+<ul class="brief__lines">
+<li><span>Project</span><b data-brief-field="type">—</b></li>
+<li><span>Location</span><b data-brief-field="where">—</b></li>
+<li><span>Stage</span><b data-brief-field="stage">—</b></li>
+<li><span>Start</span><b data-brief-field="time">—</b></li>
+</ul>
+<div class="brief__actions">{btn(C.WA, "Send brief on WhatsApp", "wa", "wa", ' target="_blank" rel="noopener" data-brief-send')}
+<a class="link" href="contact.html">Prefer email? Use the form {ic("arrow")}</a></div>
+</div>
+</div>
+<form class="brief__form" onsubmit="return false" aria-label="Project brief">{qs}</form>
+</div>
+</section>
+'''
+
+
 def split_caption(cap):
     t, _, loc = cap.rpartition(" – ")
     return (t, loc) if t else (cap, "")
@@ -391,7 +500,7 @@ def page_index():
 <section class="hero">
 <div class="hero__media">{pic(C.HERO, "", hero_sizes, priority=True)}</div>
 <div class="wrap hero__body">
-<p class="label" data-fade>General contractors &mdash; Nairobi, Kenya</p>
+<p class="label" data-fade>General contractors &mdash; Nairobi, Kenya<span class="coords">1&deg;17&prime;S &nbsp;36&deg;49&prime;E</span></p>
 <h1 class="display" data-fade style="--d:120ms">Construction &amp; interior design, <em>crafted to last.</em></h1>
 <div class="hero__foot">
 <div data-fade style="--d:320ms">
@@ -415,8 +524,8 @@ def page_index():
 <p>At <strong>{E(C.NAME)}</strong>, construction is more than building structures. It is about crafting spaces that enhance lives through innovative solutions, sustainable practices and respect for the environment.</p>
 <p>Our experienced professionals and craftsmen turn your vision into reality — with attention to detail and a collaborative approach from concept to completion.</p>
 <div class="stat-row" style="margin:36px 0 36px">
-<div class="stat"><b>8</b><span>core construction &amp; design services</span></div>
-<div class="stat"><b>7+</b><span>Nairobi neighbourhoods built in</span></div>
+<div class="stat"><b data-count="8">8</b><span>core construction &amp; design services</span></div>
+<div class="stat"><b data-count="7" data-suffix="+">7+</b><span>Nairobi neighbourhoods built in</span></div>
 <div class="stat"><b>Free</b><span>site visit &amp; itemised quote</span></div>
 </div>
 <a class="link" href="about.html">More about us {ic("arrow")}</a>
@@ -452,8 +561,10 @@ def page_index():
 </div>
 </section>
 
-{process("05")}
-{faq("06")}
+{before_after("05")}
+{process("06")}
+{brief("07")}
+{faq("08", cls="")}
 </main>
 {cta()}
 '''
@@ -476,7 +587,7 @@ def page_about():
 <div data-reveal>
 <p>At <strong>{E(C.NAME)}</strong>, we believe that construction is more than just building structures. It is about crafting spaces that enhance lives through innovative solutions, sustainable practices, and respect for the environment.</p>
 <p>Our team consists of experienced professionals and craftsmen who are dedicated to turning your vision into reality. We pride ourselves on our attention to detail and collaborative approach. Every project is a partnership, and we work closely with our clients to ensure their needs are met from concept to completion.</p>
-<div class="btns" style="margin-top:36px">{btn("contact.html", "Request free site visit", "red", magnetic=True)}{btn("gallery.html", "See our projects", "line")}</div>
+<div class="btns" style="margin-top:36px">{btn("contact.html", "Request free site visit", "red", magnetic=True)}{btn("gallery.html", "See our projects", "ghost")}</div>
 </div>
 </div>
 <div class="story__media" data-reveal style="--d:120ms">
@@ -681,9 +792,30 @@ def manifest():
                   {"src": "assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, indent=1)
 
 
+def page_404():
+    title = "Page not found | The Faiv Gran Construction"
+    desc = "This page doesn't exist. Head back to The Faiv Gran Construction home page or browse our projects."
+    out = head("404.html", title, desc, None, error_page=True) + header("")
+    out += f'''<main id="main" class="nf">
+<div class="wrap nf__grid">
+<div>
+<p class="label" data-fade>Error 404 &mdash; page not found</p>
+<h1 class="nf__code" data-fade>4<em>0</em>4</h1>
+<p class="h2 nf__title" data-fade>This page is still <em>under construction.</em></p>
+<p class="lead" data-fade style="margin:24px 0 36px">The link may be old or mistyped. Let&rsquo;s get you back on solid ground.</p>
+<div class="btns" data-fade>{btn("index.html", "Back to home", "red", magnetic=True)}{btn("gallery.html", "See our projects", "ghost")}</div>
+</div>
+<div class="nf__art">{blueprint("bp bp--nf")}</div>
+</div>
+</main>
+'''
+    return out + footer()
+
+
 def main():
     pages = {"index.html": page_index, "about.html": page_about, "services.html": page_services,
-             "gallery.html": page_gallery, "blog.html": page_blog, "contact.html": page_contact}
+             "gallery.html": page_gallery, "blog.html": page_blog, "contact.html": page_contact,
+             "404.html": page_404}
     for name, fn in pages.items():
         html = fn()
         with open(os.path.join(ROOT, name), "w", encoding="utf-8", newline="\n") as f:

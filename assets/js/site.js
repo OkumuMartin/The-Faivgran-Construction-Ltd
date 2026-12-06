@@ -108,13 +108,128 @@
     }, { rootMargin: "0px 0px -10% 0px", threshold: 0.01 });
     els.forEach(function (el) { io.observe(el); });
   };
-  observe($$("[data-reveal], .reveal-img"));
+  // While the intro curtain is up, hold reveals back so they play as it lifts
+  var introEl = $(".intro"), introOn = root.classList.contains("intro-on");
+  var hold = introOn ? 1500 : 0;
+  if (introEl) {
+    if (introOn) setTimeout(function () { introEl.remove(); }, 2700);
+    else introEl.remove();
+  }
+  setTimeout(function () { observe($$("[data-reveal], .reveal-img, [data-draw]")); }, hold);
   var splits = $$("[data-split]");
   if (splits.length) {
     if (calm) splits.forEach(function (el) { el.classList.add("in"); });
     else (d.fonts && d.fonts.ready ? d.fonts.ready : Promise.resolve()).then(function () {
-      splits.forEach(splitHeading); observe(splits);
+      setTimeout(function () { splits.forEach(splitHeading); observe(splits); }, hold);
     });
+  }
+
+  /* ---------- Count-up numbers ---------- */
+  var counters = $$("[data-count]");
+  if (counters.length && !calm && "IntersectionObserver" in w) {
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        cio.unobserve(en.target);
+        var el = en.target, to = +el.getAttribute("data-count"), suf = el.getAttribute("data-suffix") || "", t0 = null;
+        var tick = function (t) {
+          if (t0 === null) t0 = t;
+          var p = Math.min((t - t0) / 1600, 1), e = 1 - Math.pow(1 - p, 4);
+          el.textContent = Math.round(to * e) + (p === 1 ? suf : "");
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        el.textContent = "0";
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(function (el) { cio.observe(el); });
+  }
+
+  /* ---------- Before / after slider ---------- */
+  var baStage = $("[data-ba]");
+  if (baStage) {
+    var baTabs = $$(".ba-tab"), baPanels = $$(".ba", baStage);
+    baPanels.forEach(function (ba) {
+      var range = $(".ba__range", ba);
+      var set = function (v) { ba.style.setProperty("--pos", v + "%"); };
+      range.addEventListener("input", function () { set(range.value); ba.hinted = true; });
+      range.addEventListener("pointerdown", function () { ba.classList.add("is-drag"); ba.hinted = true; });
+      ["pointerup", "pointercancel", "blur"].forEach(function (ev) { range.addEventListener(ev, function () { ba.classList.remove("is-drag"); }); });
+      // A gentle sweep the first time each panel is seen, so people know it moves
+      ba.hint = function () {
+        if (calm || ba.hinted) return;
+        ba.hinted = true;
+        var t0 = null;
+        var step = function (t) {
+          if (t0 === null) t0 = t;
+          var p = Math.min((t - t0) / 1800, 1);
+          var v = 50 + Math.sin(p * Math.PI * 2) * 22 * (1 - p);
+          set(v.toFixed(2)); range.value = v;
+          if (p < 1 && !ba.classList.contains("is-drag")) requestAnimationFrame(step);
+          else if (p >= 1) { set(50); range.value = 50; }
+        };
+        requestAnimationFrame(step);
+      };
+    });
+    var selectTab = function (i, focus) {
+      baTabs.forEach(function (t, k) {
+        var on = k === i;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        baPanels[k].hidden = !on;
+        if (on) { baPanels[k].classList.remove("is-in"); void baPanels[k].offsetWidth; baPanels[k].classList.add("is-in"); }
+      });
+      if (focus) baTabs[i].focus();
+      setTimeout(baPanels[i].hint, 450);
+    };
+    baTabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { selectTab(i); });
+      t.addEventListener("keydown", function (e) {
+        var k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (!k) return;
+        e.preventDefault();
+        selectTab((i + k + baTabs.length) % baTabs.length, true);
+      });
+    });
+    if ("IntersectionObserver" in w) {
+      var bio = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { bio.disconnect(); setTimeout(baPanels[0].hint, 700); }
+      }, { threshold: 0.5 });
+      bio.observe(baStage);
+    }
+  }
+
+  /* ---------- Brief builder → WhatsApp ---------- */
+  var brief = $("[data-brief]");
+  if (brief) {
+    var bForm = $("form", brief), send = $("[data-brief-send]", brief);
+    var keys = ["type", "where", "stage", "time"];
+    var update = function () {
+      var vals = {}, n = 0;
+      keys.forEach(function (k) {
+        var el = k === "where" ? bForm.elements.where : bForm.querySelector('input[name="' + k + '"]:checked');
+        var v = el ? el.value.trim() : "";
+        vals[k] = v;
+        if (v) n++;
+        var out = $('[data-brief-field="' + k + '"]', brief);
+        var txt = v || "—";
+        if (out.textContent !== txt) { out.textContent = txt; out.classList.toggle("is-set", !!v); }
+      });
+      $("[data-brief-count]", brief).textContent = n;
+      $("[data-brief-bar]", brief).style.setProperty("--p", n / keys.length);
+      var msg = "Hello The Faiv Gran Construction, I'd like a free site visit and quote.";
+      if (n) {
+        msg += "\n\nMy project brief:";
+        if (vals.type) msg += "\n• Project: " + vals.type;
+        if (vals.where) msg += "\n• Location: " + vals.where;
+        if (vals.stage) msg += "\n• Stage: " + vals.stage;
+        if (vals.time) msg += "\n• Start: " + vals.time;
+      }
+      send.href = "https://wa.me/254713955456?text=" + encodeURIComponent(msg);
+    };
+    bForm.addEventListener("change", update);
+    bForm.addEventListener("input", update);
+    update();
   }
 
   /* ---------- Desktop pointer effects ---------- */
@@ -166,6 +281,15 @@
         b.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
       });
       b.addEventListener("pointerleave", function () { b.style.transform = ""; });
+    });
+
+    // Soft spotlight that follows the cursor across cards
+    $$("[data-spot]").forEach(function (c) {
+      c.addEventListener("pointermove", function (e) {
+        var r = c.getBoundingClientRect();
+        c.style.setProperty("--mx", (e.clientX - r.left).toFixed(0) + "px");
+        c.style.setProperty("--my", (e.clientY - r.top).toFixed(0) + "px");
+      });
     });
   }
 
