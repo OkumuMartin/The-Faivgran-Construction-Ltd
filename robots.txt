@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /view_messages.php
 Disallow: /contact.php
+Disallow: /tools/
 
 Sitemap: https://www.thefaivgran.com/sitemap.xml

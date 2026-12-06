@@ -29,6 +29,17 @@ $name    = htmlspecialchars(trim($_POST["name"] ?? ""));
 $phone   = htmlspecialchars(trim($_POST["phone"] ?? ""));
 $email   = trim($_POST["email"] ?? "");
 $message = htmlspecialchars(trim($_POST["message"] ?? ""));
+$service = htmlspecialchars(trim($_POST["service"] ?? ""));
+
+// Spam trap: real visitors never see or fill the "website" field
+if (trim($_POST["website"] ?? "") !== "") {
+    echo "Your message has been sent successfully! We'll get back to you shortly.";
+    $conn->close();
+    exit;
+}
+if ($service !== "") {
+    $message = "[Project type: $service] " . $message;
+}
 
 if ($name === "" || $phone === "" || $email === "" || $message === "") {
     echo "All fields are required!";

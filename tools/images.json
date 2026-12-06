@@ -1,0 +1,647 @@
+{
+ "g01-church-steel-roof-trusses": {
+  "w": 520,
+  "h": 544,
+  "widths": [
+   520
+  ]
+ },
+ "g02-church-arched-gables": {
+  "w": 519,
+  "h": 618,
+  "widths": [
+   519
+  ]
+ },
+ "g03-fitted-kitchen-island": {
+  "w": 4608,
+  "h": 3456,
+  "widths": [
+   640,
+   960,
+   1280,
+   1920,
+   2560
+  ]
+ },
+ "g04-passage-floor-works": {
+  "w": 780,
+  "h": 1040,
+  "widths": [
+   480,
+   780
+  ]
+ },
+ "g05-passage-screed-works": {
+  "w": 1040,
+  "h": 780,
+  "widths": [
+   480,
+   800,
+   1040
+  ]
+ },
+ "g06-steel-pergola-polycarbonate": {
+  "w": 1152,
+  "h": 864,
+  "widths": [
+   480,
+   800,
+   1152
+  ]
+ },
+ "g07-gypsum-ceiling-cove-lighting": {
+  "w": 720,
+  "h": 540,
+  "widths": [
+   480,
+   720
+  ]
+ },
+ "g08-acoustic-ceiling-led-panels": {
+  "w": 1040,
+  "h": 780,
+  "widths": [
+   480,
+   800,
+   1040
+  ]
+ },
+ "g09-kitchen-cabinets-karen": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g10-fitted-wardrobe-grey": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g11-slab-reinforcement": {
+  "w": 922,
+  "h": 692,
+  "widths": [
+   480,
+   800,
+   922
+  ]
+ },
+ "g12-steel-fixers-slab": {
+  "w": 1283,
+  "h": 800,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g13-engineer-slab-inspection": {
+  "w": 600,
+  "h": 800,
+  "widths": [
+   480,
+   600
+  ]
+ },
+ "g14-church-washrooms-ngara": {
+  "w": 844,
+  "h": 478,
+  "widths": [
+   480,
+   844
+  ]
+ },
+ "g15-drainage-channel-formwork": {
+  "w": 864,
+  "h": 1152,
+  "widths": [
+   480,
+   864
+  ]
+ },
+ "g16-warehouse-floor-preparation": {
+  "w": 504,
+  "h": 1148,
+  "widths": [
+   504
+  ]
+ },
+ "g17-warehouse-drainage-channel": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   480,
+   800,
+   960
+  ]
+ },
+ "g18-warehouse-slab-team": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g19-warehouse-slab-pour": {
+  "w": 1152,
+  "h": 864,
+  "widths": [
+   480,
+   800,
+   1152
+  ]
+ },
+ "g20-warehouse-floor-complete": {
+  "w": 1599,
+  "h": 1200,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g21-warehouse-scaffold-install": {
+  "w": 1599,
+  "h": 1200,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g22-warehouse-scaffolding": {
+  "w": 1200,
+  "h": 1599,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g23-warehouse-partition-demolition": {
+  "w": 1599,
+  "h": 1200,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g24-warehouse-mezzanine-offices": {
+  "w": 1152,
+  "h": 864,
+  "widths": [
+   480,
+   800,
+   1152
+  ]
+ },
+ "g25-mezzanine-office-construction": {
+  "w": 1152,
+  "h": 864,
+  "widths": [
+   480,
+   800,
+   1152
+  ]
+ },
+ "g26-glass-partitions-assembly": {
+  "w": 1152,
+  "h": 864,
+  "widths": [
+   480,
+   800,
+   1152
+  ]
+ },
+ "g27-glass-partitions-complete": {
+  "w": 1599,
+  "h": 1200,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g28-warehouse-floor-rehabilitation": {
+  "w": 1599,
+  "h": 1599,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g29-built-in-wardrobes-oak": {
+  "w": 760,
+  "h": 1280,
+  "widths": [
+   480,
+   760
+  ]
+ },
+ "g30-carpenter-fitting-wardrobe": {
+  "w": 757,
+  "h": 1280,
+  "widths": [
+   480,
+   757
+  ]
+ },
+ "g31-shaker-wardrobe-niche": {
+  "w": 757,
+  "h": 1280,
+  "widths": [
+   480,
+   757
+  ]
+ },
+ "g32-washroom-tiling-ngong": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   480,
+   800,
+   960
+  ]
+ },
+ "g33-marble-effect-wall-tiles": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   480,
+   800,
+   960
+  ]
+ },
+ "g34-corridor-painting-umoja": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   480,
+   800,
+   960
+  ]
+ },
+ "g35-blockwork-under-mezzanine": {
+  "w": 1599,
+  "h": 1200,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g36-storage-shelving-frame": {
+  "w": 1200,
+  "h": 1599,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g37-kitchenette-timber-cabinets": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   480,
+   800,
+   960
+  ]
+ },
+ "g38-water-pipe-trench": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   480,
+   800,
+   960
+  ]
+ },
+ "g39-school-paving-drainage": {
+  "w": 1599,
+  "h": 1344,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g40-apartment-structure-uthiru": {
+  "w": 868,
+  "h": 1156,
+  "widths": [
+   480,
+   868
+  ]
+ },
+ "g41-concrete-pump-slab-pour": {
+  "w": 868,
+  "h": 1156,
+  "widths": [
+   480,
+   868
+  ]
+ },
+ "g42-large-slab-reinforcement": {
+  "w": 868,
+  "h": 1156,
+  "widths": [
+   480,
+   868
+  ]
+ },
+ "g43-residential-steel-roof-trusses": {
+  "w": 1280,
+  "h": 963,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g44-steel-roof-truss-aerial": {
+  "w": 963,
+  "h": 1280,
+  "widths": [
+   480,
+   800,
+   963
+  ]
+ },
+ "g45-galvanised-roof-framing": {
+  "w": 1280,
+  "h": 963,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g46-steel-trusses-masonry": {
+  "w": 1280,
+  "h": 963,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g47-steel-truss-framework": {
+  "w": 963,
+  "h": 1280,
+  "widths": [
+   480,
+   800,
+   963
+  ]
+ },
+ "g48-steel-trusses-purlins": {
+  "w": 1280,
+  "h": 963,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g49-truss-underside-ceiling": {
+  "w": 571,
+  "h": 1280,
+  "widths": [
+   480,
+   571
+  ]
+ },
+ "g50-steel-security-door": {
+  "w": 571,
+  "h": 1280,
+  "widths": [
+   480,
+   571
+  ]
+ },
+ "g51-steel-door-fabrication": {
+  "w": 571,
+  "h": 1280,
+  "widths": [
+   480,
+   571
+  ]
+ },
+ "g52-roofing-loresho-apartment": {
+  "w": 1280,
+  "h": 571,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g53-stainless-balustrades": {
+  "w": 571,
+  "h": 1280,
+  "widths": [
+   480,
+   571
+  ]
+ },
+ "g54-steel-double-door-install": {
+  "w": 571,
+  "h": 1280,
+  "widths": [
+   480,
+   571
+  ]
+ },
+ "g55-steel-double-door-complete": {
+  "w": 571,
+  "h": 1280,
+  "widths": [
+   480,
+   571
+  ]
+ },
+ "g56-steel-gate-panels": {
+  "w": 4048,
+  "h": 1808,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g57-apartment-blocks-site": {
+  "w": 1152,
+  "h": 864,
+  "widths": [
+   480,
+   800,
+   1152
+  ]
+ },
+ "g58-residential-slab-reinforcement": {
+  "w": 1599,
+  "h": 1200,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g59-staircase-formwork": {
+  "w": 1200,
+  "h": 1599,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g60-engineer-on-slab": {
+  "w": 1200,
+  "h": 1599,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "g61-gypsum-ceiling-parklands": {
+  "w": 864,
+  "h": 1152,
+  "widths": [
+   480,
+   864
+  ]
+ },
+ "g62-gypsum-ceiling-chandelier": {
+  "w": 1152,
+  "h": 864,
+  "widths": [
+   480,
+   800,
+   1152
+  ]
+ },
+ "g63-drainage-inspection-chamber": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   480,
+   800,
+   960
+  ]
+ },
+ "faivgran-site-engineer": {
+  "w": 3150,
+  "h": 4160,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "column-formwork": {
+  "w": 1152,
+  "h": 864,
+  "widths": [
+   480,
+   800,
+   1152
+  ]
+ },
+ "blog-construction-trends": {
+  "w": 954,
+  "h": 493,
+  "widths": [
+   480,
+   800,
+   954
+  ]
+ },
+ "blog-right-contractor": {
+  "w": 1048,
+  "h": 652,
+  "widths": [
+   480,
+   800,
+   1048
+  ]
+ },
+ "blog-sustainable-building": {
+  "w": 627,
+  "h": 636,
+  "widths": [
+   480,
+   627
+  ]
+ },
+ "blog-site-safety": {
+  "w": 545,
+  "h": 307,
+  "widths": [
+   480,
+   545
+  ]
+ },
+ "blog-permits": {
+  "w": 1155,
+  "h": 836,
+  "widths": [
+   480,
+   800,
+   1155
+  ]
+ },
+ "blog-budgeting": {
+  "w": 781,
+  "h": 488,
+  "widths": [
+   480,
+   781
+  ]
+ },
+ "blog-materials": {
+  "w": 1300,
+  "h": 1029,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "blog-technology": {
+  "w": 1043,
+  "h": 637,
+  "widths": [
+   480,
+   800,
+   1043
+  ]
+ },
+ "blog-maintenance": {
+  "w": 986,
+  "h": 540,
+  "widths": [
+   480,
+   800,
+   986
+  ]
+ },
+ "logo": {
+  "w": 640,
+  "h": 172
+ }
+}

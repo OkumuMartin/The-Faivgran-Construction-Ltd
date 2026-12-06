@@ -1,0 +1,27 @@
+{
+ "name": "The Faiv Gran Construction Ltd",
+ "short_name": "Faiv Gran",
+ "description": "Construction & interior design in Nairobi, Kenya",
+ "start_url": "/",
+ "display": "standalone",
+ "background_color": "#FAF8F4",
+ "theme_color": "#0F2F3F",
+ "icons": [
+  {
+   "src": "assets/img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/img/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
