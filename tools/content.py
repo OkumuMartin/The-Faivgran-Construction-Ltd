@@ -195,32 +195,48 @@ FAQS = [
      "Call or WhatsApp us on +254 713 955 456, or send a message through our contact page. We will arrange a convenient time for a free site visit."),
 ]
 
-BLOG = [
-    ("blog-construction-trends", "5 Key Trends in Modern Construction", "Trends",
-     "Explore the latest construction trends shaping the industry.",
-     "Construction is rapidly evolving with new technologies like AI, smart materials and modular construction. These trends improve efficiency, reduce waste and promote sustainability. Other major trends include 3D printing, green construction and automation."),
-    ("blog-right-contractor", "How to Choose the Right Contractor", "Guides",
-     "The essential factors to consider when hiring a contractor.",
-     "When selecting a contractor, check their licensing, experience and past work. Read client reviews, ask for a clear project timeline, and make sure they provide a detailed contract with pricing, warranties and scope of work."),
-    ("blog-sustainable-building", "Sustainable Building Techniques", "Sustainability",
-     "How eco-friendly materials are changing construction.",
-     "Sustainable construction reduces environmental impact by using recycled materials, solar panels, rainwater harvesting and energy-efficient designs. Green roofs and insulated concrete help conserve energy."),
-    ("blog-site-safety", "Top Safety Practices for Construction Sites", "Safety",
-     "Keep every site safe with these crucial practices.",
-     "Construction safety includes wearing protective gear, securing scaffolding, handling equipment properly and following safety training protocols. Regular inspections and clear signage prevent workplace accidents."),
-    ("blog-permits", "Understanding Construction Permits & Regulations", "Guides",
-     "The legal requirements to know before you start.",
-     "Building projects require permits for zoning, structural work, electrical and plumbing installations. Failing to secure the necessary approvals can lead to fines, project delays or legal issues."),
-    ("blog-budgeting", "Budgeting for Your Construction Project", "Planning",
-     "Cost-saving strategies and budgeting techniques.",
-     "A well-planned budget prevents overspending. Always include contingency funds for unexpected costs. Compare contractor estimates, track expenses and prioritise essential work to stay within budget."),
-    ("blog-materials", "Choosing the Right Building Materials", "Materials",
-     "How to select durable, high-quality materials for your project.",
-     "The choice of materials affects the longevity and sustainability of a project. Opt for high-quality, weather-resistant materials like reinforced concrete, steel and treated wood to ensure durability."),
-    ("blog-technology", "The Role of Technology in Construction", "Technology",
-     "How drones, AI and 3D printing are changing construction.",
-     "Technology is transforming construction through AI-powered project management, 3D-printed houses and drone site inspections. These advancements improve efficiency, safety and cost-effectiveness."),
-    ("blog-maintenance", "How to Maintain Your Building After Construction", "Maintenance",
-     "Essential tips to keep your structure in top condition for years.",
-     "Regular inspections, timely repairs and proper waterproofing extend the life of a building. Maintain HVAC systems, repaint surfaces and clean gutters to prevent long-term damage."),
+# Articles live in tools/articles.py, neighbourhood pages in tools/areas.py
+from articles import ARTICLES  # noqa: E402
+from areas import AREAS  # noqa: E402
+
+# ---------------------------------------------------------------- cost estimator
+# INDICATIVE construction cost per square metre in KES: (low, high) for each finish level.
+# Review these against your current pricing before publishing — the estimator page,
+# the WhatsApp message it sends and the cost article all read from here.
+FINISHES = [
+    ("standard", "Standard", "Good-quality, practical finishes"),
+    ("premium", "Premium", "Upgraded tiles, joinery & ceilings"),
+    ("luxury", "Luxury", "High-end materials throughout"),
+]
+ESTIMATOR = [
+    # (key, label, note, {finish: (low, high)})
+    ("new-home", "New home", "Structure, roof & finishes",
+     {"standard": (38000, 48000), "premium": (48000, 65000), "luxury": (65000, 95000)}),
+    ("apartments", "Apartments / commercial", "Multi-storey or business premises",
+     {"standard": (35000, 45000), "premium": (45000, 60000), "luxury": (60000, 85000)}),
+    ("renovation", "Renovation", "Upgrading an existing building",
+     {"standard": (12000, 20000), "premium": (20000, 35000), "luxury": (35000, 55000)}),
+    ("interiors", "Interior fit-out", "Ceilings, joinery, tiling & lighting",
+     {"standard": (8000, 14000), "premium": (14000, 25000), "luxury": (25000, 45000)}),
+]
+
+# ---------------------------------------------------------------- social proof
+# Add real client testimonials here and a section appears on the home page and
+# area pages automatically. Use only genuine quotes, with the client's permission.
+# Example: ("The team finished our kitchen on time and on budget.", "Jane W.", "Homeowner, Karen"),
+TESTIMONIALS = []
+
+# Registrations, memberships and insurance — shown as a trust strip when filled in.
+# Example: ("NCA registered", "Category NCA 4 — Building works"),
+CREDENTIALS = []
+
+# Your Google Business Profile "write a review" link (Google Business Profile > Ask for reviews).
+# When set, a "Review us on Google" link appears on the site.
+GOOGLE_REVIEW_URL = ""
+
+# What happens after someone gets in touch (shown on the contact page).
+NEXT_STEPS = [
+    ("We call you back", "We reply to your message or WhatsApp, ask a few questions and agree a time to visit."),
+    ("Free site visit", "We visit your site, listen to what you want and assess the ground, access and existing structure."),
+    ("Itemised quote", "You receive a clear, itemised quote and a programme — no hidden costs, no obligation."),
 ]

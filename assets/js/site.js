@@ -382,7 +382,10 @@
       status.className = "form-status"; status.textContent = "";
       var waFallback = function () {
         var text = "Hello, I'm " + data.get("name") + " (" + data.get("phone") + ", " + data.get("email") + ")." +
-          (data.get("service") ? " Project: " + data.get("service") + "." : "") + " " + data.get("message");
+          (data.get("service") ? " Project: " + data.get("service") + "." : "") +
+          (data.get("location") ? " Location: " + data.get("location") + "." : "") +
+          (data.get("visit_date") ? " Preferred visit date: " + data.get("visit_date") + "." : "") +
+          (data.get("budget") ? " Budget: " + data.get("budget") + "." : "") + " " + data.get("message");
         status.className = "form-status is-err";
         status.innerHTML = "We couldn't send your message right now. <a href=\"https://wa.me/254713955456?text=" + encodeURIComponent(text) + "\" target=\"_blank\" rel=\"noopener\">Send it on WhatsApp instead</a>.";
       };
@@ -397,6 +400,41 @@
         .catch(waFallback)
         .then(function () { submit.disabled = false; if (label) label.textContent = "Send message"; });
     });
+  }
+
+  /* ---------- Visit date: no dates in the past ---------- */
+  var visit = $("#f-date");
+  if (visit) {
+    var now = new Date(), pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    visit.min = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+  }
+
+  /* ---------- Cost estimator ---------- */
+  var est = $("[data-estimator]");
+  if (est) {
+    var cfg = JSON.parse(est.getAttribute("data-estimator"));
+    var ef = $("form", est), range = ef.elements.area, num = ef.elements.area_n;
+    var card = $(".est__card", est), sendEst = $("[data-est-send]", est);
+    var fmtN = function (n) { return Math.round(n).toLocaleString("en-KE"); };
+    var shortN = function (n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : fmtN(n / 1000) + "k"; };
+    var calc = function () {
+      var type = ef.querySelector("input[name=type]:checked").value;
+      var fin = ef.querySelector("input[name=finish]:checked").value;
+      var area = Math.max(10, Math.min(20000, +num.value || 0));
+      var r = cfg.rates[type][fin], lo = r[0] * area, hi = r[1] * area;
+      $("[data-est-lo]", est).textContent = shortN(lo);
+      $("[data-est-hi]", est).textContent = shortN(hi);
+      $("[data-est-per]", est).textContent = "KES " + fmtN(r[0]) + "–" + fmtN(r[1]) + " per m² · " + fmtN(area) + " m²";
+      card.classList.remove("is-bump"); void card.offsetWidth; card.classList.add("is-bump");
+      var msg = "Hello The Faiv Gran Construction, I used your cost estimator:\n\n• Project: " + cfg.labels[type] +
+        "\n• Floor area: " + fmtN(area) + " m²\n• Finish: " + cfg.labels[fin] +
+        "\n• Indicative cost: KES " + shortN(lo) + " – " + shortN(hi) + "\n\nI'd like a free site visit and an exact quote.";
+      sendEst.href = "https://wa.me/" + cfg.wa + "?text=" + encodeURIComponent(msg);
+    };
+    range.addEventListener("input", function () { num.value = range.value; calc(); });
+    num.addEventListener("input", function () { if (+num.value >= 20 && +num.value <= 1500) range.value = num.value; calc(); });
+    ef.addEventListener("change", calc);
+    calc();
   }
 
   /* ---------- Pre-select the service when arriving from a service link ---------- */

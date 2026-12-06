@@ -116,10 +116,11 @@ def website_schema():
     return {"@type": "WebSite", "@id": SITE_ID, "url": C.SITE + "/", "name": C.NAME, "publisher": {"@id": ORG_ID}, "inLanguage": "en"}
 
 
-def crumbs_schema(name, path):
+def crumbs_schema(name, path, parent=None):
+    """Home > [parent] > name. parent is an optional (name, path) pair."""
+    trail = [("Home", "")] + ([parent] if parent else []) + [(name, path)]
     return {"@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Home", "item": C.SITE + "/"},
-        {"@type": "ListItem", "position": 2, "name": name, "item": f"{C.SITE}/{path}"}]}
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": f"{C.SITE}/{p}"} for i, (n, p) in enumerate(trail)]}
 
 
 def faq_schema(faqs):
@@ -136,7 +137,18 @@ def ld(*items):
 
 
 # ---------------------------------------------------------------- page shell
-NAV = [("index.html", "Home"), ("about.html", "About"), ("services.html", "Services"), ("gallery.html", "Projects"), ("blog.html", "Insights"), ("contact.html", "Contact")]
+NAV = [("index.html", "Home"), ("about.html", "About"), ("services.html", "Services"), ("gallery.html", "Projects"),
+       ("cost-estimator.html", "Costs"), ("blog.html", "Insights"), ("contact.html", "Contact")]
+
+
+def area_file(a):
+    return f"building-contractors-{a['slug']}.html"
+
+
+def plain(s):
+    """HTML snippet -> plain text (for meta tags and JSON-LD)."""
+    import html, re
+    return html.unescape(re.sub(r"<[^>]+>", "", s))
 
 
 def head(path, title, desc, schema, preload_img=None, og_img="og-image.jpg", error_page=False):
@@ -229,7 +241,10 @@ def header(active):
 def footer():
     lw = round(IMG["logo"]["w"] * 46 / IMG["logo"]["h"])
     svc = "".join(f'<li><a href="services.html#{s["slug"]}">{E(s["title"])}</a></li>' for s in C.SERVICES[2:8])
-    nav = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV)
+    nav = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV if h != "index.html")
+    areas = "".join(f'<li><a href="{area_file(a)}">{a["name"]}</a></li>' for a in C.AREAS) + '<li><a href="areas.html">All areas</a></li>'
+    review = (f'<li><a href="{E(C.GOOGLE_REVIEW_URL)}" target="_blank" rel="noopener">{ic("check")}Review us on Google</a></li>'
+              if C.GOOGLE_REVIEW_URL else "")
     return f'''<footer class="footer">
 <div class="wrap footer__grid">
 <div class="footer__brand">
@@ -239,12 +254,13 @@ def footer():
 </div>
 <div><h3>Explore</h3><ul>{nav}</ul></div>
 <div><h3>Services</h3><ul>{svc}</ul></div>
+<div><h3>Areas</h3><ul>{areas}</ul></div>
 <div class="footer__contact"><h3>Get in touch</h3><ul>
 <li><a href="{C.WA}" target="_blank" rel="noopener">{wa_icon()}WhatsApp {C.PHONE_DISPLAY}</a></li>
 <li><a href="tel:{C.PHONE}">{ic("phone")}Call {C.PHONE_DISPLAY}</a></li>
 <li><a href="contact.html">{ic("mail")}Send us a message</a></li>
 <li><span style="display:inline-flex;gap:10px;align-items:center">{ic("pin")}Nairobi &amp; across Kenya</span></li>
-</ul></div>
+{review}</ul></div>
 </div>
 <div class="wrap footer__bottom">
 <p>&copy; <span data-year>2026</span> {E(C.NAME)}</p>
@@ -254,16 +270,22 @@ def footer():
 <div class="footer__word" aria-hidden="true" data-reveal><span>Faiv</span> <em>Gran</em></div>
 </footer>
 <a class="fab" href="{C.WA}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">{wa_icon("")}<span>Chat on WhatsApp</span></a>
+<nav class="mbar" aria-label="Quick contact">
+<a href="tel:{C.PHONE}">{ic("phone")}<span>Call</span></a>
+<a href="{C.WA}" target="_blank" rel="noopener">{wa_icon()}<span>WhatsApp</span></a>
+<a class="mbar__main" href="contact.html">{ic("arrow")}<span>Free quote</span></a>
+</nav>
 </body>
 </html>
 '''
 
 
-def page_hero(crumb, h1, text, slug, alt=""):
+def page_hero(crumb, h1, text, slug, alt="", parent=None):
+    mid = f'<li><a href="{parent[1]}">{parent[0]}</a></li>' if parent else ""
     return f'''<section class="page-hero">
 <div class="page-hero__media">{pic(slug, alt, "100vw", priority=True)}</div>
 <div class="wrap page-hero__body">
-<ol class="crumbs"><li><a href="index.html">Home</a></li><li aria-current="page">{crumb}</li></ol>
+<ol class="crumbs"><li><a href="index.html">Home</a></li>{mid}<li aria-current="page">{crumb}</li></ol>
 <div class="page-hero__row">
 <h1 data-fade>{h1}</h1>
 <p data-fade style="--d:200ms">{text}</p>
@@ -439,7 +461,7 @@ def brief(n="07"):
 <div class="brief__aside">
 <p class="label"><span class="n">({n})</span> Plan your project</p>
 <h2 class="h2" id="plan-title" data-split>Your brief in <em>30 seconds.</em></h2>
-<p class="lead" data-reveal style="margin:24px 0 32px">Answer four quick questions and send us a clear project brief on WhatsApp — we&rsquo;ll reply to arrange your free site visit.</p>
+<p class="lead" data-reveal style="margin:24px 0 32px">Answer four quick questions and send us a clear project brief on WhatsApp — we&rsquo;ll reply to arrange your free site visit. Want a budget first? <a class="link" href="cost-estimator.html">Try the cost estimator {ic("arrow")}</a></p>
 <div class="brief__card" data-reveal>
 <div class="brief__top"><span class="mono">Your brief</span><span class="brief__count"><b data-brief-count>0</b>/4</span></div>
 <div class="brief__bar"><span data-brief-bar></span></div>
@@ -548,6 +570,7 @@ def page_index():
 </div>
 </section>
 
+{credentials()}
 {commitments("03")}
 
 <section class="section section--bone" aria-labelledby="proj-title">
@@ -562,9 +585,11 @@ def page_index():
 </section>
 
 {before_after("05")}
+{testimonials()}
 {process("06")}
 {brief("07")}
-{faq("08", cls="")}
+{areas_section("08")}
+{faq("09")}
 </main>
 {cta()}
 '''
@@ -596,8 +621,10 @@ def page_about():
 </div>
 </div>
 </section>
+{credentials()}
 {commitments("02", "section--bone")}
 {why("03")}
+{testimonials("")}
 {process("04")}
 </main>
 {cta()}
@@ -634,6 +661,12 @@ def page_services():
 <div class="wrap">{rows}</div>
 </section>
 {why("02")}
+<section class="section section--tight" aria-label="Plan your budget">
+<div class="wrap band" data-reveal>
+<div><p class="mono">Not sure of your budget?</p><p class="band__t">Get an indicative cost for your project in seconds.</p></div>
+<div class="btns">{btn("cost-estimator.html", "Open the cost estimator", "red", magnetic=True)}{btn("areas.html", "Areas we serve", "line")}</div>
+</div>
+</section>
 {faq("03", svc_faqs)}
 </main>
 {cta()}
@@ -684,31 +717,211 @@ def page_gallery():
     return out + footer()
 
 
+def kes(n):
+    return f"{n:,}"
+
+
+def short_kes(n):
+    return f"{n / 1e6:.1f}M" if n >= 1e6 else f"{round(n / 1000):,}k"
+
+
+def rates_table():
+    head_cells = "".join(f'<th scope="col">{t}</th>' for _, t, _ in C.FINISHES)
+    rows = "".join(
+        f'<tr><th scope="row">{E(label)}<small>{E(note)}</small></th>'
+        + "".join(f'<td>{kes(r[k][0])}&ndash;{kes(r[k][1])}</td>' for k, _, _ in C.FINISHES) + "</tr>"
+        for _, label, note, r in C.ESTIMATOR)
+    return (f'<div class="rates"><table><caption>Indicative construction cost in KES per m&sup2; of floor area</caption>'
+            f'<thead><tr><th scope="col">Project</th>{head_cells}</tr></thead><tbody>{rows}</tbody></table></div>')
+
+
+# ---------------------------------------------------------------- social proof (renders only when filled in)
+def testimonials(cls="section--bone"):
+    if not C.TESTIMONIALS:
+        return ""
+    cards = "".join(
+        f'<figure class="quote" data-reveal style="--d:{(i % 3) * 90}ms"><span class="quote__mark" aria-hidden="true">&ldquo;</span>'
+        f'<blockquote><p>{E(q)}</p></blockquote><figcaption><b>{E(who)}</b><span>{E(role)}</span></figcaption></figure>'
+        for i, (q, who, role) in enumerate(C.TESTIMONIALS))
+    review = f'<a class="link" href="{E(C.GOOGLE_REVIEW_URL)}" target="_blank" rel="noopener">Read &amp; write reviews on Google {ic("arrow")}</a>' if C.GOOGLE_REVIEW_URL else ""
+    return f'''<section class="section {cls}" aria-labelledby="quotes-title">
+<div class="wrap">
+<div class="head">
+<div><p class="label">Client stories</p>
+<h2 class="h2" id="quotes-title" data-split>In our clients&rsquo; <em>words.</em></h2></div>
+<p class="lead" data-reveal>{review}</p>
+</div>
+<div class="quotes">{cards}</div>
+</div>
+</section>
+'''
+
+
+def credentials():
+    if not C.CREDENTIALS:
+        return ""
+    items = "".join(f'<li>{ic("shield")}<span><b>{E(t)}</b><small>{E(s)}</small></span></li>' for t, s in C.CREDENTIALS)
+    return f'<div class="wrap"><ul class="creds" aria-label="Registrations and memberships" data-reveal>{items}</ul></div>\n'
+
+
+# ---------------------------------------------------------------- areas
+def area_cards(limit=None):
+    return "".join(
+        f'<a class="area-card" href="{area_file(a)}" data-reveal style="--d:{(i % 4) * 70}ms">'
+        f'<span class="area-card__img">{pic(C.g(a["project"]), "", "(max-width:620px) 46vw, (max-width:1100px) 30vw, 300px")}</span>'
+        f'<span class="area-card__body"><span class="mono">{E(plain(a["county"]))}</span><b>{a["name"]}</b>'
+        f'<small>{a["project_title"]}</small></span><span class="area-card__go">{ic("arrow")}</span></a>'
+        for i, a in enumerate(C.AREAS[:limit])) + (
+        f'<a class="area-card area-card--any" href="contact.html" data-reveal style="--d:{(len(C.AREAS) % 4) * 70}ms">'
+        f'<span class="area-card__body"><span class="mono">Across Kenya</span><b>Your site?</b>'
+        f'<small>We travel for the right project — including remote sites.</small></span><span class="area-card__go">{ic("arrow")}</span></a>')
+
+
+def areas_section(n="08", cls=""):
+    return f'''<section class="section {cls}" aria-labelledby="areas-title">
+<div class="wrap">
+<div class="head">
+<div><p class="label"><span class="n">({n})</span> Where we build</p>
+<h2 class="h2" id="areas-title" data-split>Rooted in <em>Nairobi.</em></h2></div>
+<p class="lead" data-reveal>Real projects in neighbourhoods across the city and beyond — and we take on work across Kenya. <a class="link" href="areas.html">All areas {ic("arrow")}</a></p>
+</div>
+<div class="areas">{area_cards()}</div>
+</div>
+</section>
+'''
+
+
+def page_areas():
+    title = "Areas We Serve in Nairobi & Kenya | The Faiv Gran"
+    desc = "Building contractors serving Karen, Parklands, Loresho, Ngara, Uthiru, Umoja, Ngong and across Kenya. See local projects and book a free site visit."
+    items = [{"@type": "ListItem", "position": i + 1, "url": f"{C.SITE}/{area_file(a)}", "name": f"Building contractors in {plain(a['place'])}"} for i, a in enumerate(C.AREAS)]
+    schema = [org_schema(), website_schema(), page_schema("CollectionPage", "areas.html", title, desc), crumbs_schema("Areas", "areas.html"),
+              {"@type": "ItemList", "name": "Areas we serve", "itemListElement": items}]
+    out = head("areas.html", title, desc, schema, preload_img=(C.g(57), "100vw")) + header("")
+    out += '<main id="main">\n' + page_hero("Areas", "Where we <em>build.</em>",
+                                           "Based in Nairobi, with completed projects across the city and beyond — and ready to travel for the right project anywhere in Kenya.", C.g(57))
+    out += f'''<section class="section">
+<div class="wrap">
+<div class="head">
+<div><p class="label"><span class="n">(01)</span> Neighbourhoods</p>
+<h2 class="h2" data-split>Local work you can <em>visit.</em></h2></div>
+<p class="lead" data-reveal>Choose your area to see what we have built nearby, the work we do most there and answers to local questions.</p>
+</div>
+<div class="areas">{area_cards()}</div>
+<div class="areas-more" data-reveal>
+<p><b>Not on the list?</b> We regularly work in other parts of Nairobi, Kiambu, Machakos and Kajiado, and take on projects anywhere in Kenya, including remote sites.</p>
+{btn("contact.html", "Ask about your area", "red", magnetic=True)}
+</div>
+</div>
+</section>
+{testimonials()}
+{process("02", "section--bone" if not C.TESTIMONIALS else "")}
+</main>
+{cta()}
+'''
+    return out + footer()
+
+
+def page_area(a):
+    place = plain(a["place"])
+    title = f"Building Contractors in {place}" + (" | The Faiv Gran" if len(place) < 20 else "")
+    desc = (f"Construction, renovation and interiors in {place}. See our {plain(a['project_title']).split(' — ')[0].lower()} project, "
+            f"then book a free site visit and itemised quote.")
+    path = area_file(a)
+    faqs = [(plain(q), plain(ans)) for q, ans in a["faqs"]] + [C.FAQS[0], C.FAQS[3]]
+    img = C.g(a["project"])
+    schema = [org_schema(), website_schema(), page_schema("WebPage", path, title, desc), crumbs_schema(a["name"], path, ("Areas", "areas.html")),
+              {"@type": "Service", "@id": f"{C.SITE}/{path}#service", "name": f"Construction and renovation in {place}",
+               "serviceType": "General contracting", "provider": {"@id": ORG_ID}, "image": abs_img(img),
+               "areaServed": {"@type": "Place", "name": place, "containedInPlace": {"@type": "AdministrativeArea", "name": a["county"]}},
+               "description": plain(a["intro"])},
+              faq_schema(faqs)]
+    out = head(path, title, desc, schema, preload_img=(img, "100vw"), og_img="og-image.jpg") + header("")
+    out += '<main id="main">\n' + page_hero(a["name"], a["headline"], a["intro"], img, C.galt(a["project"]), parent=("Areas", "areas.html"))
+    scope = "".join(f"<li>{s}</li>" for s in a["scope"])
+    local = "".join(f"<p>{p}</p>" for p in a["local"])
+    work = "".join(f'<li data-reveal style="--d:{i * 70}ms"><span class="mono">{i + 1:02d}</span>{w}</li>' for i, w in enumerate(a["work"]))
+    svc = {s["slug"]: s for s in C.SERVICES}
+    svc_links = "".join(
+        f'<a class="svc-chip" href="contact.html?service={k}">{ic(svc[k]["icon"])}<span><b>{E(svc[k]["title"])}</b><small>Get a quote in {a["name"]}</small></span></a>'
+        for k in a["services"])
+    nearby = "".join(f'<a class="btn btn--line btn--sm" href="{area_file(b)}"><span class="btn__t">{b["name"]}</span><span class="btn__i">{ic("arrow")}</span></a>'
+                     for b in C.AREAS if b["slug"] in a["nearby"])
+    out += f'''<section class="section" aria-labelledby="local-title">
+<div class="wrap local">
+<figure class="local__media reveal-img">{pic(img, C.galt(a["project"]), "(max-width:900px) 100vw, 50vw")}</figure>
+<div class="local__text">
+<p class="label"><span class="n">(01)</span> Our work in {a["name"]}</p>
+<h2 class="h2" id="local-title" data-split>{a["project_title"]}</h2>
+<div data-reveal>{local}
+<ul class="ticks">{scope}</ul>
+<div class="btns" style="margin-top:32px">{btn("contact.html", f"Free site visit in {a['name']}", "red", magnetic=True)}{btn("gallery.html", "More projects", "line")}</div>
+</div>
+</div>
+</div>
+</section>
+<section class="section section--ink" aria-labelledby="work-title">
+<div class="wrap local-work">
+<div>
+<p class="label"><span class="n">(02)</span> What we build here</p>
+<h2 class="h2" id="work-title" data-split>The work we do most in <em>{a["name"]}.</em></h2>
+<ol class="work-list">{work}</ol>
+</div>
+<div class="svc-chips" data-reveal>{svc_links}
+<a class="link" href="cost-estimator.html">Estimate your project cost {ic("arrow")}</a></div>
+</div>
+</section>
+{testimonials("")}
+{process("03")}
+{faq("04", faqs)}
+<section class="section section--tight" aria-label="Nearby areas">
+<div class="wrap nearby" data-reveal>
+<p class="mono">Also building near {a["name"]}</p>
+<div class="btns">{nearby}<a class="link" href="areas.html">All areas {ic("arrow")}</a></div>
+</div>
+</section>
+</main>
+{cta()}
+'''
+    return out + footer()
+
+
+# ---------------------------------------------------------------- insights
+def article_file(a):
+    return f"{a['slug']}.html"
+
+
+def read_mins(a):
+    words = sum(len(plain(b if isinstance(b, str) else " ".join(b)).split()) for _, blocks in a["sections"] for b in blocks)
+    return max(2, round(words / 200)), words
+
+
+def post_card(a, i=0, sizes="(max-width:600px) 92vw, (max-width:1000px) 46vw, 400px"):
+    mins, _ = read_mins(a)
+    return (f'<article class="post" data-reveal style="--d:{(i % 3) * 90}ms"><a class="post__link" href="{article_file(a)}">'
+            f'<div class="post__img">{pic(a["img"], "", sizes)}</div>'
+            f'<p class="post__meta"><b>{E(a["cat"])}</b><span>{mins} min read</span></p>'
+            f'<h2>{E(a["title"])}</h2><p class="sub">{E(a["excerpt"])}</p>'
+            f'<span class="post__more">Read article {ic("arrow")}</span></a></article>')
+
+
 def page_blog():
     title = "Construction Tips & Advice | The Faiv Gran Construction"
-    desc = "Practical construction advice from our Nairobi team: choosing a contractor, permits, budgeting, building materials, site safety, sustainability and maintenance."
-    posts_schema = [{"@type": "BlogPosting", "@id": f"{C.SITE}/blog.html#{slug}", "headline": t, "description": ex, "articleBody": body,
-                     "image": abs_img(slug), "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}, "articleSection": cat,
-                     "mainEntityOfPage": f"{C.SITE}/blog.html"} for slug, t, cat, ex, body in C.BLOG]
+    desc = "Practical construction advice for Kenya: building costs, Nairobi approvals, choosing a contractor, roofing, budgeting, materials, safety and maintenance."
+    posts = [{"@type": "BlogPosting", "@id": f"{C.SITE}/{article_file(a)}#article", "headline": a["title"], "url": f"{C.SITE}/{article_file(a)}"} for a in C.ARTICLES]
     schema = [org_schema(), website_schema(), page_schema("WebPage", "blog.html", title, desc), crumbs_schema("Insights", "blog.html"),
-              {"@type": "Blog", "@id": f"{C.SITE}/blog.html#blog", "name": "The Faiv Gran Construction Insights", "url": f"{C.SITE}/blog.html", "publisher": {"@id": ORG_ID}, "blogPost": posts_schema}]
+              {"@type": "Blog", "@id": f"{C.SITE}/blog.html#blog", "name": "The Faiv Gran Construction Insights", "url": f"{C.SITE}/blog.html", "publisher": {"@id": ORG_ID}, "blogPost": posts}]
     out = head("blog.html", title, desc, schema, preload_img=("column-formwork", "100vw")) + header("blog.html")
     out += '<main id="main">\n' + page_hero("Insights", "Insights &amp; <em>advice.</em>",
-                                           "Practical guidance on planning, budgeting and building — from our team to you.", "column-formwork")
-
-    def meta(cat, body):
-        mins = max(1, round(len(body.split()) / 200))
-        return f'<p class="post__meta"><b>{E(cat)}</b><span>{mins} min read</span></p>'
-
-    slug, t, cat, ex, body = C.BLOG[0]
-    feature = f'''<article class="post-feature" id="{slug}">
-<div class="post__img reveal-img">{pic(slug, t, "(max-width:860px) 100vw, 58vw")}</div>
-<div data-reveal>{meta(cat, body)}<h2>{E(t)}</h2><p class="sub">{E(ex)}</p><p>{E(body)}</p></div>
+                                           "Practical guidance on planning, budgeting and building in Kenya — from our team to you.", "column-formwork")
+    a = C.ARTICLES[0]
+    mins, _ = read_mins(a)
+    feature = f'''<article class="post-feature">
+<a class="post__img reveal-img" href="{article_file(a)}" tabindex="-1" aria-hidden="true">{pic(a["img"], "", "(max-width:860px) 100vw, 58vw")}</a>
+<div data-reveal><p class="post__meta"><b>{E(a["cat"])}</b><span>{mins} min read</span></p><h2><a href="{article_file(a)}">{E(a["title"])}</a></h2>
+<p class="sub">{E(a["excerpt"])}</p>{btn(article_file(a), "Read the guide", "red")}</div>
 </article>'''
-    grid = "".join(
-        f'<article class="post" id="{s}" data-reveal style="--d:{(i % 3) * 90}ms"><div class="post__img">{pic(s, tt, "(max-width:600px) 92vw, (max-width:1000px) 46vw, 400px")}</div>'
-        f'{meta(c, b)}<h2>{E(tt)}</h2><p class="sub">{E(x)}</p><p>{E(b)}</p></article>'
-        for i, (s, tt, c, x, b) in enumerate(C.BLOG[1:]))
+    grid = "".join(post_card(x, i) for i, x in enumerate(C.ARTICLES[1:]))
     out += f'''<section class="section">
 <div class="wrap">{feature}<div class="posts">{grid}</div></div>
 </section>
@@ -716,6 +929,150 @@ def page_blog():
 {cta()}
 '''
     return out + footer()
+
+
+def render_blocks(blocks):
+    out = ""
+    for b in blocks:
+        if isinstance(b, list):
+            out += "<ul>" + "".join(f"<li>{x}</li>" for x in b) + "</ul>"
+        elif b == "{{RATES}}":
+            out += rates_table()
+        else:
+            out += f"<p>{b}</p>"
+    return out
+
+
+def page_article(a):
+    path = article_file(a)
+    title = a["title"] + (" | The Faiv Gran" if len(a["title"]) <= 44 else "")
+    desc = a["excerpt"]
+    mins, words = read_mins(a)
+    body, toc = "", ""
+    for i, (h, blocks) in enumerate(a["sections"]):
+        if h:
+            sid = f"s{i}"
+            body += f'<h2 id="{sid}">{h}</h2>'
+            toc += f'<li><a href="#{sid}">{h}</a></li>'
+        body += render_blocks(blocks)
+    schema = [org_schema(), website_schema(), crumbs_schema(a["title"], path, ("Insights", "blog.html")),
+              {"@type": "BlogPosting", "@id": f"{C.SITE}/{path}#article", "headline": a["title"], "description": desc,
+               "image": abs_img(a["img"]), "datePublished": TODAY, "dateModified": TODAY, "wordCount": words,
+               "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}, "articleSection": a["cat"],
+               "mainEntityOfPage": f"{C.SITE}/{path}", "inLanguage": "en", "isPartOf": {"@id": f"{C.SITE}/blog.html#blog"}}]
+    out = head(path, title, desc, schema, preload_img=(a["img"], "100vw")) + header("blog.html")
+    out += '<main id="main">\n' + page_hero("Article", E(a["title"]), E(a["excerpt"]), a["img"], parent=("Insights", "blog.html"))
+    related = [x for x in C.ARTICLES if x is not a][:3] if a is C.ARTICLES[0] else [C.ARTICLES[0]] + [x for x in C.ARTICLES if x is not a and x is not C.ARTICLES[0]][:2]
+    toc_html = f'<nav class="toc" aria-label="In this article"><p class="mono">In this article</p><ol>{toc}</ol></nav>' if toc else ""
+    out += f'''<section class="section section--tight">
+<div class="wrap article">
+<article class="prose" data-reveal>
+<p class="post__meta"><b>{E(a["cat"])}</b><span>{mins} min read</span><span>By The Faiv Gran team</span></p>
+{body}
+</article>
+<aside class="article__aside">
+{toc_html}
+<div class="aside-card">
+<p class="mono">Planning a project?</p>
+<p class="aside-card__t">Get a free site visit and an itemised quote.</p>
+{btn("contact.html", "Book a free visit", "red")}
+{btn(C.WA, "WhatsApp us", "wa", "wa", ' target="_blank" rel="noopener"')}
+<a class="link" href="cost-estimator.html">Estimate your cost {ic("arrow")}</a>
+</div>
+</aside>
+</div>
+</section>
+<section class="section section--bone" aria-labelledby="more-title">
+<div class="wrap">
+<div class="head"><div><p class="label">Keep reading</p><h2 class="h2" id="more-title">More <em>insights.</em></h2></div>
+<p class="lead"><a class="link" href="blog.html">All articles {ic("arrow")}</a></p></div>
+<div class="posts">{"".join(post_card(x, i) for i, x in enumerate(related))}</div>
+</div>
+</section>
+</main>
+{cta()}
+'''
+    return out + footer()
+
+
+# ---------------------------------------------------------------- cost estimator
+EST_FAQS = [
+    ("How accurate is the cost estimator?",
+     "It gives an indicative range for early planning, based on typical construction costs per square metre. Your actual cost depends on the design, site and finishes, and is confirmed in an itemised quote after a free site visit."),
+    ("What does the estimate include?",
+     "Construction work — structure, roofing, services and finishes for the floor area you enter. It excludes land, professional fees, approvals, external works such as walls and paving, and furniture."),
+    ("How do I measure my floor area?",
+     "Add up the floor area of every level, measured to the outside of the walls. If you have drawings, your architect can give you the figure. If not, a rough estimate is fine — we measure properly at the site visit."),
+    ("How can I reduce the cost of my project?",
+     "Keep the plan simple, decide finishes early, build in phases if needed and never cut corners on structure or waterproofing. We are happy to suggest savings once we have seen your site and drawings."),
+]
+
+
+def page_estimator():
+    title = "Construction Cost Estimator for Kenya | The Faiv Gran"
+    desc = "Estimate the cost of building, renovating or fitting out in Kenya in seconds. Indicative KES ranges per m², then a free site visit for an exact quote."
+    schema = [org_schema(), website_schema(), page_schema("WebPage", "cost-estimator.html", title, desc),
+              crumbs_schema("Cost estimator", "cost-estimator.html"), faq_schema(EST_FAQS)]
+    out = head("cost-estimator.html", title, desc, schema, preload_img=(C.g(41), "100vw")) + header("cost-estimator.html")
+    out += '<main id="main">\n' + page_hero("Cost estimator", "What will it <em>cost?</em>",
+                                           "Three quick choices give you an indicative budget for your project. For an exact figure, book a free site visit and itemised quote.", C.g(41))
+    rates = {k: r for k, _, _, r in C.ESTIMATOR}
+    types = "".join(
+        f'<label class="opt"><input type="radio" name="type" value="{k}"{" checked" if i == 0 else ""}><span><b>{E(l)}</b><small>{E(n)}</small></span></label>'
+        for i, (k, l, n, _) in enumerate(C.ESTIMATOR))
+    fins = "".join(
+        f'<label class="opt"><input type="radio" name="finish" value="{k}"{" checked" if i == 0 else ""}><span><b>{l}</b><small>{E(n)}</small></span></label>'
+        for i, (k, l, n) in enumerate(C.FINISHES))
+    labels = {k: l for k, l, _, _ in C.ESTIMATOR} | {k: l for k, l, _ in C.FINISHES}
+    data = E(json.dumps({"rates": rates, "labels": labels, "wa": C.PHONE.lstrip("+")}, separators=(",", ":")))
+    k0, f0 = C.ESTIMATOR[0][0], C.FINISHES[0][0]
+    lo, hi = rates[k0][f0]
+    out += f'''<section class="section" aria-labelledby="est-title">
+<div class="wrap est" data-estimator="{data}">
+<form class="est__form" onsubmit="return false" aria-labelledby="est-title">
+<p class="label"><span class="n">(01)</span> Your project</p>
+<h2 class="h2" id="est-title" data-split>Estimate in <em>seconds.</em></h2>
+<fieldset class="q"><legend><span class="mono">01</span>What are you building?</legend><div class="opts">{types}</div></fieldset>
+<fieldset class="q"><legend><span class="mono">02</span>Total floor area</legend>
+<div class="area-input"><input type="range" name="area" min="20" max="1500" step="5" value="150" aria-label="Floor area in square metres">
+<label class="area-input__num"><input type="number" name="area_n" min="10" max="20000" value="150" inputmode="numeric" aria-label="Floor area in square metres, typed"><span>m&sup2;</span></label></div>
+<p class="hint">A typical 3-bedroom bungalow is around 120&ndash;160 m&sup2;. Add up every floor.</p></fieldset>
+<fieldset class="q"><legend><span class="mono">03</span>Finish level</legend><div class="opts opts--3">{fins}</div></fieldset>
+</form>
+<aside class="est__result" aria-live="polite">
+<div class="est__card">
+<p class="mono">Indicative construction cost</p>
+<p class="est__range"><span>KES</span> <b data-est-lo>{short_kes(lo * 150)}</b> <i>&ndash;</i> <b data-est-hi>{short_kes(hi * 150)}</b></p>
+<p class="est__per" data-est-per>KES {kes(lo)}&ndash;{kes(hi)} per m&sup2; &middot; 150 m&sup2;</p>
+<ul class="est__inc">
+<li>{ic("check")}Structure, roofing, services &amp; finishes</li>
+<li>{ic("x")}Excludes land, fees, approvals &amp; external works</li>
+</ul>
+{btn(C.WA, "Send estimate on WhatsApp", "wa", "wa", ' target="_blank" rel="noopener" data-est-send')}
+{btn("contact.html", "Get an exact quote — free", "light")}
+<p class="est__note">Indicative only, for early planning. Your final price is confirmed in an itemised quote after a free site visit.</p>
+</div>
+</aside>
+</div>
+</section>
+<section class="section section--bone" aria-labelledby="rates-title">
+<div class="wrap rates-wrap">
+<div>
+<p class="label"><span class="n">(02)</span> Rates at a glance</p>
+<h2 class="h2" id="rates-title" data-split>Cost per <em>square metre.</em></h2>
+<p class="lead" data-reveal style="margin-top:24px">The ranges the estimator uses. Read our guide to <a class="link" href="cost-to-build-a-house-in-kenya.html">what it costs to build a house in Kenya {ic("arrow")}</a></p>
+</div>
+<div data-reveal>{rates_table()}</div>
+</div>
+</section>
+{faq("03", EST_FAQS, cls="")}
+</main>
+{cta()}
+'''
+    return out + footer()
+
+
+BUDGETS = ["Under KES 500,000", "KES 500,000 – 2M", "KES 2M – 5M", "KES 5M – 15M", "Over KES 15M", "Not sure yet"]
 
 
 def page_contact():
@@ -738,10 +1095,14 @@ def page_contact():
 <li><div class="c-item"><span class="ic">{ic("pin")}</span><span><span class="mono">Service area</span><strong>Nairobi &amp; across Kenya</strong></span></div></li>
 <li><div class="c-item"><span class="ic">{ic("check")}</span><span><span class="mono">First step</span><strong>Free site visit &amp; quote</strong></span></div></li>
 </ul>
+<div class="next" data-reveal>
+<p class="mono">What happens next</p>
+<ol>{"".join(f'<li><b>{E(t)}</b><span>{E(d)}</span></li>' for t, d in C.NEXT_STEPS)}</ol>
+</div>
 </div>
 <form class="form" action="contact.php" method="post" data-contact-form data-reveal style="--d:120ms">
 <h2>Send us a message</h2>
-<p>Tell us a little about your project and we&rsquo;ll get back to you shortly.</p>
+<p>Tell us a little about your project and we&rsquo;ll get back to you to arrange your free site visit.</p>
 <div class="form-row">
 <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
 <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
@@ -750,6 +1111,11 @@ def page_contact():
 <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
 <div class="field"><label for="f-service">Project type</label><select id="f-service" name="service"><option value="">Choose a service</option>{opts}<option value="Other">Something else</option></select></div>
 </div>
+<div class="form-row">
+<div class="field"><label for="f-loc">Site location</label><input id="f-loc" name="location" type="text" autocomplete="address-level2" placeholder="e.g. Karen, Nairobi"></div>
+<div class="field"><label for="f-date">Preferred visit date</label><input id="f-date" name="visit_date" type="date"></div>
+</div>
+<div class="field"><label for="f-budget">Approximate budget <small>(optional)</small></label><select id="f-budget" name="budget"><option value="">Prefer not to say</option>{"".join(f"<option>{b}</option>" for b in BUDGETS)}</select></div>
 <div class="field"><label for="f-msg">Your message</label><textarea id="f-msg" name="message" rows="4" required></textarea></div>
 <div class="hp" aria-hidden="true"><label for="f-web">Website</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
 <button type="submit" class="btn btn--red"><span class="btn__t">Send message</span><span class="btn__i">{ic("send")}</span></button>
@@ -772,10 +1138,19 @@ def sitemap():
         "about.html": ["faivgran-site-engineer", C.g(57)],
         "services.html": [C.g(s["img"]) for s in C.SERVICES],
         "gallery.html": [C.g(r[0]) for r in C.GALLERY],
-        "blog.html": [b[0] for b in C.BLOG],
+        "blog.html": ["column-formwork"],
         "contact.html": [C.g(58)],
+        "cost-estimator.html": [C.g(41)],
+        "areas.html": [C.g(57)],
     }
-    prio = {"": "1.0", "services.html": "0.9", "contact.html": "0.9", "gallery.html": "0.8", "about.html": "0.7", "blog.html": "0.6"}
+    prio = {"": "1.0", "services.html": "0.9", "contact.html": "0.9", "cost-estimator.html": "0.8", "gallery.html": "0.8",
+            "areas.html": "0.8", "about.html": "0.7", "blog.html": "0.7"}
+    for a in C.AREAS:
+        pages[area_file(a)] = [C.g(a["project"])]
+        prio[area_file(a)] = "0.8"
+    for a in C.ARTICLES:
+        pages[article_file(a)] = [a["img"]]
+        prio[article_file(a)] = "0.6"
     body = "".join(
         f"<url><loc>{C.SITE}/{p}</loc><lastmod>{TODAY}</lastmod><priority>{prio[p]}</priority>" + "".join(img(s, "") for s in imgs) + "</url>\n"
         for p, imgs in pages.items())
@@ -815,7 +1190,11 @@ def page_404():
 def main():
     pages = {"index.html": page_index, "about.html": page_about, "services.html": page_services,
              "gallery.html": page_gallery, "blog.html": page_blog, "contact.html": page_contact,
-             "404.html": page_404}
+             "cost-estimator.html": page_estimator, "areas.html": page_areas, "404.html": page_404}
+    for a in C.AREAS:
+        pages[area_file(a)] = (lambda a=a: page_area(a))
+    for a in C.ARTICLES:
+        pages[article_file(a)] = (lambda a=a: page_article(a))
     for name, fn in pages.items():
         html = fn()
         with open(os.path.join(ROOT, name), "w", encoding="utf-8", newline="\n") as f:
